@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "title": "MCP hub",
+    "description": "Manage MCP MCP hub: list their live status, add a remote or stdio server, probe it, restart it, and remove the ones this plugin registered.",
+    "detail": "docs/DETAIL.md"
+  }
+}
+

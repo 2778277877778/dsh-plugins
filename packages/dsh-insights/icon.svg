@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Usage insights">
+  <defs>
+    <linearGradient id="insights-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f7a52"/>
+      <stop offset="1" stop-color="#0f4d33"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#insights-bg)"/>
+  <rect x="8.5" y="17" width="3.4" height="7" rx="1.2" fill="#ffffff" opacity="0.85"/>
+  <rect x="14.3" y="12.5" width="3.4" height="11.5" rx="1.2" fill="#ffffff"/>
+  <rect x="20.1" y="8" width="3.4" height="16" rx="1.2" fill="#ffffff" opacity="0.7"/>
+  <path d="M7.5 24.6h17" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.1" stroke-linecap="round"/>
+</svg>

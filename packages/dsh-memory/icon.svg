@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Memory">
+  <defs>
+    <linearGradient id="memory-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6fed"/>
+      <stop offset="1" stop-color="#1b3fa8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#memory-bg)"/>
+  <path d="M11 9.5h10a1.5 1.5 0 0 1 1.5 1.5v12.6a1 1 0 0 1-1.55.83L16 21.2l-4.95 3.23A1 1 0 0 1 9.5 23.6V11a1.5 1.5 0 0 1 1.5-1.5Z" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
+  <circle cx="16" cy="14.5" r="1.6" fill="#ffffff"/>
+  <circle cx="16" cy="18.6" r="1.6" fill="#ffffff" opacity="0.62"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Usage insights",
+    "description": "Adds the per-turn stats tab (context size, cache hit rate, first-token latency, model and tool time) and a usage_report tool that totals tokens and estimated cost by model and session.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Queue ordering",
+    "description": "List and reorder the pending messages queued for one session before the agent claims them.",
+    "detail": "docs/DETAIL.md"
+  }
+}

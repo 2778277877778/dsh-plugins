@@ -1,0 +1,5 @@
+- insert:
+    - id: mcp-hub
+      name: '@local/dsh-mcp-hub'
+      config: {}
+

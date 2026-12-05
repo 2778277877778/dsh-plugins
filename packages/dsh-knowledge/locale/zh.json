@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "知识库",
+    "description": "把长期记忆汇总成可检索的知识条目，把紧凑索引注入提示词，并提供 kb_search / kb_write / kb_forget / kb_learn 工具。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="System settings pages">
+  <defs>
+    <linearGradient id="sys-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a5568"/>
+      <stop offset="1" stop-color="#252c38"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#sys-bg)"/>
+  <rect x="9" y="9" width="14" height="3.2" rx="1.6" fill="#ffffff" opacity="0.9"/>
+  <rect x="9" y="14.4" width="14" height="3.2" rx="1.6" fill="#ffffff" opacity="0.6"/>
+  <rect x="9" y="19.8" width="9" height="3.2" rx="1.6" fill="#ffffff" opacity="0.35"/>
+  <circle cx="23.5" cy="21.4" r="2.2" fill="#7bb0ff"/>
+</svg>

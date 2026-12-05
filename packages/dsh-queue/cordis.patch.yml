@@ -1,0 +1,4 @@
+- insert:
+    - id: queue-tools
+      name: '@local/dsh-queue'
+      config: {}

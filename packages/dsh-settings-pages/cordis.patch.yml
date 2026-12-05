@@ -1,0 +1,4 @@
+- insert:
+    - id: settings-pages
+      name: '@local/dsh-settings-pages'
+      config: {}

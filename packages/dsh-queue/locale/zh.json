@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "发送队列排序",
+    "description": "列出并重排某个会话里尚未被 agent 取走的待发送消息。",
+    "detail": "docs/DETAIL.md"
+  }
+}

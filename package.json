@@ -1,0 +1,14 @@
+{
+  "name": "dsh-plugins",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local plugins for DeepSeek Harness: memory, knowledge base, usage insights, settings pages, MCP connectors, queue ordering",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node scripts/test-all.mjs"
+  }
+}

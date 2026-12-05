@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "title": "MCP 连接",
+    "description": "管理 MCP MCP 连接：查看实时状态、新增远端或 stdio 服务器、探测连通性、重启，以及移除本插件注册的MCP 连接。",
+    "detail": "docs/DETAIL.md"
+  }
+}
+

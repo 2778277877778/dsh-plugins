@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Knowledge base",
+    "description": "Consolidate durable memories into searchable knowledge articles, inject a compact index into the prompt, and let the model search, write, or forget articles.",
+    "detail": "docs/DETAIL.md"
+  }
+}

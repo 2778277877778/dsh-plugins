@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "System settings pages",
+    "description": "Five extra Settings sections: Device, Environment and vault, Network proxy, System tools, and Data and trash.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+# Insights: mount the shipped per-turn stats tab, and add a token/cost report tool.
+- insert:
+    - id: ui-stats
+      name: '@deepseek-ai/dsh-experimental-client-ui-stats'
+    - id: usage-insight
+      name: '@local/dsh-insights'
+      config: {}

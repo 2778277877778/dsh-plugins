@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Memory",
+    "description": "Durable cross-session memory: save, recall, and forget facts with explicit tools, inject the relevant ones into every session prompt, and optionally extract new facts after each completed turn.",
+    "detail": "docs/DETAIL.md"
+  }
+}

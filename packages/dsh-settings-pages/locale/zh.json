@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "系统设置页",
+    "description": "在设置里增加五栏：设备、环境与密码库、网络代理、系统工具、数据与回收站。",
+    "detail": "docs/DETAIL.md"
+  }
+}
