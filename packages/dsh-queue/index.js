@@ -1,15 +1,13 @@
 /**
  * Pending-message ordering for one Session.
  *
- * DeepSeek Harness already exposes a Session's inbox through the Host Session
- * API: `state.queue` lists pending items and `updateQueue` removes or edits one
- * item. It has no "move" action, so a reorder is expressed as: remove the
- * affected suffix, then re-submit those items in the wanted order. That keeps
- * every request going through the same admission path, at the cost of new
- * message ids for the moved items.
+ * The Agent inbox is the real queue: `agent.inbox.nextTurn` holds prompts that
+ * each await their own turn, `agent.inbox.nextStep` holds input for the next
+ * step boundary, and `inbox.splice(target, start, deleteCount, inserted)` is a
+ * durable, normalized reorder. That is the API this plugin uses — the earlier
+ * version tried to re-admit messages through the Remote prompt call, which does
+ * not reorder an existing queue.
  */
-
-import { randomUUID } from 'node:crypto'
 
 export const name = 'queue-tools'
 export const inject = ['tools']
@@ -24,38 +22,15 @@ function textOf(content) {
     .trim()
 }
 
-/**
- * Read one Session's pending queue.
- * @param {object} state SessionState value.
- * @returns {Array<{index: number, id: string, placement: string, text: string}>} rows.
- */
-function rows(state) {
-  const queue = Array.isArray(state?.queue) ? state.queue : []
-  return queue.map((item, index) => ({
-    index,
-    id: String(item.id),
-    placement: String(item.placement),
-    text: textOf(item.content),
-  }))
-}
-
-/**
- * Validate that reordering is meaningful for this queue.
- * @param {object} state SessionState value.
- * @returns {Array<object>} the raw queue.
- */
-function reorderableQueue(state) {
-  const queue = Array.isArray(state?.queue) ? state.queue : []
-  if (queue.length === 0) throw new Error('队列是空的：没有待发送消息可重排')
-  const foreign = queue.find(item => item.placement !== 'queued')
-  if (foreign !== undefined) {
-    throw new Error('队列里含有 steering 或 context 项，重排只在全部为 queued 时可用')
-  }
-  return queue
+/** Placement of one next-step message, mirroring the Host's queue projection. */
+function placementOf(message) {
+  return message?.source?.kind === 'user' ? 'steering' : 'context'
 }
 
 export function apply(ctx) {
-  /** Resolve the Host session controller, if this deployment has one. */
+  /** Live agents registry; present in every composed profile that runs turns. */
+  const agents = () => (typeof ctx.get === 'function' ? ctx.get('agents') : undefined)
+  /** Remote session controller, only used to read state when no agent is live. */
   const controller = () => (typeof ctx.get === 'function' ? ctx.get('sessionController') : undefined)
 
   /** Resolve the target Session: explicit argument wins, else the caller's own. */
@@ -66,9 +41,50 @@ export function apply(ctx) {
     return id
   }
 
+  /** Live agent for one Session, or a teaching error. */
+  const liveAgent = sessionId => {
+    const registry = agents()
+    const agent = typeof registry?.get === 'function' ? registry.get(sessionId) : undefined
+    if (agent === undefined || agent?.inbox === undefined) {
+      throw new Error(`会话 ${sessionId} 没有活跃的 agent：待发送队列只存在于运行中的会话里`)
+    }
+    return agent
+  }
+
+  /** Current rows for one Session, preferring the live inbox. */
+  const readRows = async sessionId => {
+    const registry = agents()
+    const agent = typeof registry?.get === 'function' ? registry.get(sessionId) : undefined
+    if (agent?.inbox !== undefined) {
+      const rows = []
+      let index = 0
+      for (const message of agent.inbox.nextTurn ?? []) {
+        rows.push({ index: index++, id: String(message.id), placement: 'queued', text: textOf(message.content) })
+      }
+      for (const message of agent.inbox.nextStep ?? []) {
+        rows.push({ index: index++, id: String(message.id), placement: placementOf(message), text: textOf(message.content) })
+      }
+      return { active: true, running: agent.status === 'running', rows }
+    }
+    const ctl = controller()
+    if (ctl === undefined) return { active: false, running: false, rows: [] }
+    const state = await ctl.state({ sessionId }, AbortSignal.timeout(30_000))
+    const queue = Array.isArray(state?.queue) ? state.queue : []
+    return {
+      active: state?.active === true,
+      running: state?.running === true,
+      rows: queue.map((item, index) => ({
+        index,
+        id: String(item.id),
+        placement: String(item.placement),
+        text: textOf(item.content),
+      })),
+    }
+  }
+
   ctx.tools.register({
     name: 'queue_list',
-    description: "List the messages still queued for one session before the agent claims them, in send order. Use it before reordering so the user can name an item by position.",
+    description: 'List the messages still queued for one session before the agent claims them, in send order. Call it before reordering so the user can name an item by position.',
     parameters: {
       type: 'object',
       properties: {
@@ -110,27 +126,20 @@ export function apply(ctx) {
     },
     async execute(args, exec) {
       const sessionId = sessionOf(args, exec)
-      const ctl = controller()
-      if (ctl === undefined) throw new Error('当前装配没有 sessionController，无法读取队列')
-      const state = await ctl.state({ sessionId }, AbortSignal.timeout(30_000))
-      return {
-        sessionId,
-        active: state?.active === true,
-        running: state?.running === true,
-        items: rows(state),
-      }
+      const state = await readRows(sessionId)
+      return { sessionId, active: state.active, running: state.running, items: state.rows }
     },
     presentCall: args => ({ card: 'generic', title: 'List pending queue', kind: 'read', rawInput: { sessionId: args?.sessionId } }),
   })
 
   ctx.tools.register({
     name: 'queue_reorder',
-    description: 'Move one pending message to another position in the send queue (0-based indices from queue_list). The moved suffix is removed and re-submitted through normal prompt admission, so the moved messages get new ids; refuse when the queue holds steering or context items.',
+    description: 'Move one queued message (placement "queued") to another position in the send order, using the Agent inbox splice so message ids and content are preserved. Steering and context messages in the next-step list keep their own order.',
     parameters: {
       type: 'object',
       properties: {
-        from: { type: 'integer', description: 'Current 0-based index of the message to move.' },
-        to: { type: 'integer', description: 'Target 0-based index after the move.' },
+        from: { type: 'integer', description: 'Current 0-based index among queued messages.' },
+        to: { type: 'integer', description: 'Target 0-based index among queued messages.' },
         sessionId: { type: 'string', description: 'Target session; defaults to the calling session.' },
       },
       required: ['from', 'to'],
@@ -162,7 +171,12 @@ export function apply(ctx) {
       },
       render: (_args, value) => [{
         type: 'text',
-        text: `Moved one queued message; the queue is now:\n${value.items.map(item => `${item.index + 1}. ${item.text.slice(0, 120)}`).join('\n')}`,
+        text: value.moved === 0
+          ? 'Order unchanged.'
+          : `Moved one queued message; the queue is now:\n${value.items
+              .filter(item => item.placement === 'queued')
+              .map(item => `${item.index + 1}. ${item.text.slice(0, 120)}`)
+              .join('\n')}`,
       }],
     },
     async execute(args, exec) {
@@ -170,52 +184,35 @@ export function apply(ctx) {
       const to = args?.to
       if (!Number.isInteger(from) || !Number.isInteger(to)) throw new Error('from 和 to 必须是整数下标')
       const sessionId = sessionOf(args, exec)
-      const ctl = controller()
-      if (ctl === undefined) throw new Error('当前装配没有 sessionController，无法重排队列')
-
-      const before = await ctl.state({ sessionId }, AbortSignal.timeout(30_000))
-      const queue = reorderableQueue(before)
-      if (from < 0 || from >= queue.length || to < 0 || to >= queue.length) {
-        throw new Error(`下标超出范围：0..${queue.length - 1}`)
+      const agent = liveAgent(sessionId)
+      const inbox = agent.inbox
+      const queued = [...(inbox.nextTurn ?? [])]
+      if (queued.length === 0) throw new Error('队列是空的：没有待发送消息可重排')
+      if (from < 0 || from >= queued.length || to < 0 || to >= queued.length) {
+        throw new Error(`下标超出范围：0..${queued.length - 1}`)
       }
       if (from === to) {
-        return { sessionId, moved: 0, items: rows(before) }
+        const state = await readRows(sessionId)
+        return { sessionId, moved: 0, items: state.rows }
       }
 
-      const desired = queue.map(item => item)
+      // Minimal reorder: the first position that changes, and everything after it.
+      const desired = [...queued]
       const [moved] = desired.splice(from, 1)
       desired.splice(to, 0, moved)
-
-      // Only the suffix from the first divergence has to be re-admitted.
       let firstDiff = 0
-      while (firstDiff < queue.length && queue[firstDiff].id === desired[firstDiff].id) firstDiff += 1
-      const suffix = desired.slice(firstDiff)
-
-      // Remove the divergent suffix newest-first, re-checking each id is still pending.
-      for (let index = queue.length - 1; index >= firstDiff; index -= 1) {
-        const current = await ctl.state({ sessionId }, AbortSignal.timeout(30_000))
-        const item = queue[index]
-        const stillThere = (Array.isArray(current?.queue) ? current.queue : []).some(entry => String(entry.id) === String(item.id))
-        if (!stillThere) {
-          throw new Error(`队列在重排过程中被 agent 取走了（item ${String(item.id).slice(0, 8)}…），已中止；请重新执行 queue_list 查看当前顺序`)
-        }
-        await ctl.updateQueue({ sessionId, itemId: item.id, action: { kind: 'remove' } })
+      while (firstDiff < queued.length && queued[firstDiff].id === desired[firstDiff].id) firstDiff += 1
+      const start = firstDiff
+      const inserted = desired.slice(firstDiff)
+      const removedCount = queued.length - firstDiff
+      const applied = inbox.splice('next-turn', start, removedCount, inserted)
+      if (removedCount > 0 && (!Array.isArray(applied) || applied.length !== removedCount)) {
+        throw new Error('队列在重排过程中被取走，顺序可能未完全生效；请重新执行 queue_list')
       }
 
-      // Re-admit the suffix in the wanted order.
-      for (const item of suffix) {
-        await ctl.prompt({
-          requestId: randomUUID(),
-          sessionId,
-          mode: 'queue',
-          content: item.content,
-        }, AbortSignal.timeout(30_000))
-      }
-
-      const after = await ctl.state({ sessionId }, AbortSignal.timeout(30_000))
-      return { sessionId, moved: 1, items: rows(after) }
+      const state = await readRows(sessionId)
+      return { sessionId, moved: 1, items: state.rows }
     },
     presentCall: args => ({ card: 'generic', title: 'Reorder pending queue', kind: 'edit', rawInput: { from: args?.from, to: args?.to } }),
   })
 }
-
