@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Retry policy",
+    "description": "Adjust the model-request retry count and backoff interval for the active provider from Settings → General.",
+    "detail": "docs/DETAIL.md"
+  }
+}

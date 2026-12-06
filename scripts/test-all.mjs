@@ -17,6 +17,7 @@ const suites = [
   ['packages/dsh-settings-pages', 'tests/pages.mjs'],
   ['packages/dsh-mcp-hub', 'tests/harness.mjs'],
   ['packages/dsh-queue', 'tests/harness.mjs'],
+  ['packages/dsh-retry-settings', 'tests/harness.mjs'],
 ]
 
 let failed = 0

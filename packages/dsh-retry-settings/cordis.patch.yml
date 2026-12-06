@@ -1,0 +1,4 @@
+- insert:
+    - id: retry-settings
+      name: '@local/dsh-retry-settings'
+      config: {}

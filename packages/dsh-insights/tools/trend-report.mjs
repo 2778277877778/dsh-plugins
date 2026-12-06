@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Render the persisted-usage trend as a single dashboard SVG.
  * Usage: node tools/trend-report.mjs [outDir]
  *

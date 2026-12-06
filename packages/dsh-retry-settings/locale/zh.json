@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "断网重试",
+    "description": "在设置 → 通用里调整当前提供方的模型请求重试次数与退避间隔。",
+    "detail": "docs/DETAIL.md"
+  }
+}

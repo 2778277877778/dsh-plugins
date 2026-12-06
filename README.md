@@ -16,6 +16,7 @@
 | `dsh-settings-pages` | 设备信息、环境与密码库、网络代理、系统工具、数据与回收站 | — | 5 栏 |
 | `dsh-mcp-hub` | MCP 连接器管理（列表/添加/探测/重启/移除/开关），并可让模型自行连接 | `mcp_list` `mcp_connect` `mcp_disconnect` `mcp_probe` | MCP 连接 |
 | `dsh-queue` | 查看并重排待发送消息队列 | `queue_list` `queue_reorder` | — |
+| `dsh-retry-settings` | 调整当前提供方的模型请求重试次数与退避间隔 | — | 通用设置行 + 断网重试页 |
 
 ## 安装
 
@@ -71,6 +72,15 @@
 - `queue_reorder` 直接用收件箱的持久化 `inbox.splice('next-turn', …)` 重排：**消息 id 不变、不重新准入**，只重写发生变化的尾部；steering/context 不受影响。
 - 队列只存在于运行中的会话；被 agent 取走时报告“被取走”而不是假装成功。
 
+### dsh-retry-settings
+
+- 在 **设置 → 通用** 加一行「断网重试」，同时注册一个同名设置页；两处复用同一个控件。
+- 调节当前提供方（`agentDefaultModel` 的当前选择）的 `retryPolicy`：重试次数 0–100、首次退避 50–600000 ms，退避随后指数增长。
+- 写盘走 `configEditor.edit()`：并合 `inherited + current`，保留 `mode`、`retryableCodes`、`jitterRatio` 等同级字段，`maxDelayMs` 取「原值 / 初始间隔×10 / 10000」最大；改动在当前 profile 的 `cordis.patch.yml` 落盘，下一个 agent 步骤生效，无需重启。
+- 多提供方适配器（pi-ai）要求存在 `providers[<provider>]`，否则明确报错而不是写坏配置。
+- 客户端挂载时会 `POST /dsh-retry/ping`，Host 把 `general`/`section` 的渲染时间记进 `GET /dsh-retry/get` 的 `client` 字段——用来确认设置行究竟渲染在哪个入口。
+- 限制：`mode: always`（无限重试）不在页面编辑范围；只对 agent 步骤内的模型请求生效，直接 `ctx.llm.stream()` 仍是一次尝试。
+
 ## 实现约定（踩过的坑）
 
 - **资源路由只答 GET/HEAD**：`webServer.register({ resource })` 是资源语义，POST 会在匹配前被载体 405 拒绝。写操作必须用 `handler` 路由自己读写 node 的 req/res。
@@ -90,6 +100,7 @@ cd packages/dsh-insights    && node tests/harness.mjs && node tests/trend.mjs
 cd packages/dsh-settings-pages && node tests/pages.mjs
 cd packages/dsh-mcp-hub     && node tests/harness.mjs
 cd packages/dsh-queue       && node tests/harness.mjs
+cd packages/dsh-retry-settings && node tests/harness.mjs
 ```
 
 生成用量仪表盘：
