@@ -22,7 +22,7 @@
 任选一种，安装后**刷新一次页面**让客户端部分生效：
 
 1. **设置 → 插件 → 添加插件**，选择对应包目录（如 `packages/dsh-memory`）；
-2. 对 agent 说"安装这个本地目录"，即 `plugin_manager` 的 `install_bundle`；
+2. 对 agent 说“安装这个本地目录”，即 `plugin_manager` 的 `install_bundle`；
 3. 在 profile 的 `package.json` 里 `link:` 到目录（不推荐，需自行维护）。
 
 > 更新已安装的插件后，进程内的模块代际不会自动刷新，**重启一次 DSH** 才会加载新代码；这是 Harness 的加载策略，不是插件的 bug。
@@ -56,7 +56,7 @@
 
 - 密码库**只列 key，不读值**；环境变量里密钥类只显示掩码。
 - 唯一的写操作是清理 `~/.dsh/cache`（二次确认，Host 只接受该动作名）。
-- 限制：没有"回收站"（DSH 无列出/永久删除会话的接口）；代理页只读。
+- 限制：没有“回收站”（DSH 无列出/永久删除会话的接口）；代理页只读。
 
 ### dsh-mcp-hub
 
@@ -67,8 +67,9 @@
 
 ### dsh-queue
 
-- `queue_list` 看待发送队列；`queue_reorder` 移动一项（移除受影响后缀后用正常 prompt 准入重投，因此被移动项换新 id）。
-- 队列里含 `steering`/`context` 项时拒绝重排；并发被 agent 取走时中止而不重复投递。
+- `queue_list` 看 `agent.inbox.nextTurn`（排队提示词）与 `nextStep`（steering/context）。
+- `queue_reorder` 直接用收件箱的持久化 `inbox.splice('next-turn', …)` 重排：**消息 id 不变、不重新准入**，只重写发生变化的尾部；steering/context 不受影响。
+- 队列只存在于运行中的会话；被 agent 取走时报告“被取走”而不是假装成功。
 
 ## 实现约定（踩过的坑）
 
