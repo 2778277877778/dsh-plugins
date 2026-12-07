@@ -19,6 +19,7 @@ const suites = [
   ['packages/dsh-queue', 'tests/harness.mjs'],
   ['packages/dsh-retry-settings', 'tests/harness.mjs'],
   ['packages/dsh-file-vault', 'tests/harness.mjs'],
+  ['packages/dsh-workspace-guard', 'tests/harness.mjs'],
   ['packages/dsh-artifacts', 'tests/harness.mjs'],
 ]
 

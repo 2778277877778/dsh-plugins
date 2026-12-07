@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Workspace guard">
+  <defs>
+    <linearGradient id="wg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c2532f"/>
+      <stop offset="1" stop-color="#722a12"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#wg-bg)"/>
+  <rect x="8.5" y="14" width="15" height="10.5" rx="3" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+  <path d="M12.4 14v-3a3.6 3.6 0 0 1 7.2 0v3" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="16" cy="19.2" r="1.6" fill="#ffd9c2"/>
+</svg>

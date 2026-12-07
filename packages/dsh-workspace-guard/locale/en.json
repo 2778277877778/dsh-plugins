@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Workspace guard",
+    "description": "Create a new workspace only after the user approves a full-screen request — even with full filesystem permissions.",
+    "detail": "docs/DETAIL.md"
+  }
+}

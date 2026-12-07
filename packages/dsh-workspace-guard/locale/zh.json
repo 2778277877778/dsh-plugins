@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "工作区守卫",
+    "description": "新建工作区必须先由用户在全屏请求里批准——即使在完全权限模式下也一样。",
+    "detail": "docs/DETAIL.md"
+  }
+}

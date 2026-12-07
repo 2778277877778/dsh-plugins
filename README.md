@@ -18,6 +18,7 @@
 | `dsh-queue` | 查看并重排待发送消息队列 | `queue_list` `queue_reorder` | — |
 | `dsh-retry-settings` | 调整当前提供方的模型请求重试次数与退避间隔 | — | 通用设置行 + 断网重试页 |
 | `dsh-file-vault` | 把文件存到沙箱之外的持久保管库，可恢复到任意位置 | `vault_save` `vault_list` `vault_restore` `vault_remove` | 文件保管 |
+| `dsh-workspace-guard` | 新建工作区前强制全屏确认，完全权限也不放行 | `workspace_create` `workspace_status` | 全屏遮罩 |
 | `dsh-artifacts` | 会话头部一栏展示工作区成品，超出收进「更多」 | `artifacts_list` | — |
 
 ## 安装
@@ -96,6 +97,13 @@
 - Host 提供 `GET /dsh-artifacts/list` 与工具 `artifacts_list`：解析会话工作区（live agent 的 `workingDirectory.get()` → Session header `cwd` → 部署默认目录），深度 3、跳过 `node_modules`/`.git`/`dist` 等，按 mtime 倒序最多 40 条。
 - 限制：按文件系统事实列举，不区分"本次新建"；不提供打开/下载。
 
+### dsh-workspace-guard
+
+- `workspace_create` 自己就是闸门：挂起请求 → 客户端 `shell.overlay` 全屏对话框 → 用户批准才 `mkdir`。不读权限模式，也没有跳过参数。
+- 默认 180 秒超时视为**拒绝**；无客户端时同样超时拒绝，绝不静默创建。已存在的目录直接回报 `exists`，不弹窗。
+- 同一时间只允许一个待确认请求；答复必须带匹配的请求 id，伪造/过期一律 400。
+- 限制：只创建空目录（不做模板/git init）、不切换会话工作目录、待确认请求是内存态（重启即丢弃）。
+
 ## 实现约定（踩过的坑）
 
 - **资源路由只答 GET/HEAD**：`webServer.register({ resource })` 是资源语义，POST 会在匹配前被载体 405 拒绝。写操作必须用 `handler` 路由自己读写 node 的 req/res。
@@ -117,6 +125,7 @@ cd packages/dsh-mcp-hub     && node tests/harness.mjs
 cd packages/dsh-queue       && node tests/harness.mjs
 cd packages/dsh-retry-settings && node tests/harness.mjs
 cd packages/dsh-file-vault   && node tests/harness.mjs
+cd packages/dsh-workspace-guard && node tests/harness.mjs
 cd packages/dsh-artifacts     && node tests/harness.mjs
 ```
 
