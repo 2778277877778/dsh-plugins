@@ -102,7 +102,7 @@ window.__ModuleLoader__.load({
       }
       if (state.status === 'error') {
         return h('div', { className: 'dsh-mem-page' }, style,
-          h('div', { className: 'dsh-mem-error' }, `记忆数据读取失败：${state.message}`),
+          h('div', { className: 'dsh-mem-error', 'aria-live': 'polite' }, `记忆数据读取失败：${state.message}`),
           h('button', { className: 'dsh-mem-button', onClick: reload }, '重试'))
       }
 

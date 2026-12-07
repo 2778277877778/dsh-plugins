@@ -36,6 +36,7 @@ window.__ModuleLoader__.load({
 .dsh-sys-value[data-tone="danger"] { color: var(--dsw-alias-state-error-primary); }
 .dsh-sys-value[data-tone="ok"] { color: var(--dsw-alias-state-success-primary); }
 .dsh-sys-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.dsh-sys-button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
 .dsh-sys-button { height: 32px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-size: 13px; cursor: pointer; transition: background 125ms ease, border-color 125ms ease; }
 .dsh-sys-button:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
 .dsh-sys-button:disabled { opacity: 0.5; cursor: default; }

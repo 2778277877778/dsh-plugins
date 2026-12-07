@@ -179,7 +179,7 @@ window.__ModuleLoader__.load({
       }
       if (state.status === 'error') {
         return h('div', { className: 'dsh-trend-page' }, style,
-          h('div', { className: 'dsh-trend-error' }, `用量数据读取失败：${state.message}`),
+          h('div', { className: 'dsh-trend-error', 'aria-live': 'polite' }, `用量数据读取失败：${state.message}`),
           h('button', { className: 'dsh-trend-btn', onClick: reload }, '重试'))
       }
 
