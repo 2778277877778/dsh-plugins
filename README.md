@@ -18,6 +18,7 @@
 | `dsh-queue` | 查看并重排待发送消息队列 | `queue_list` `queue_reorder` | — |
 | `dsh-retry-settings` | 调整当前提供方的模型请求重试次数与退避间隔 | — | 通用设置行 + 断网重试页 |
 | `dsh-file-vault` | 把文件存到沙箱之外的持久保管库，可恢复到任意位置 | `vault_save` `vault_list` `vault_restore` `vault_remove` | 文件保管 |
+| `dsh-artifacts` | 会话头部一栏展示工作区成品，超出收进「更多」 | `artifacts_list` | — |
 
 ## 安装
 
@@ -89,6 +90,12 @@
 - guard：id 只接受插件生成的 `^[a-z0-9][a-z0-9-]{0,63}$`，不接受模型拼路径；只保管单个文件；恢复目标必须是绝对路径。
 - 限制：明文存储、无配额与自动清理、不支持目录/去重/压缩。
 
+### dsh-artifacts
+
+- 注册到 `conversation.session.header.utilities`（`kind: list`，scope session）：`📦 产物 · N` + 前两项文件名 + `更多 N ▾` 面板。
+- Host 提供 `GET /dsh-artifacts/list` 与工具 `artifacts_list`：解析会话工作区（live agent 的 `workingDirectory.get()` → Session header `cwd` → 部署默认目录），深度 3、跳过 `node_modules`/`.git`/`dist` 等，按 mtime 倒序最多 40 条。
+- 限制：按文件系统事实列举，不区分"本次新建"；不提供打开/下载。
+
 ## 实现约定（踩过的坑）
 
 - **资源路由只答 GET/HEAD**：`webServer.register({ resource })` 是资源语义，POST 会在匹配前被载体 405 拒绝。写操作必须用 `handler` 路由自己读写 node 的 req/res。
@@ -110,6 +117,7 @@ cd packages/dsh-mcp-hub     && node tests/harness.mjs
 cd packages/dsh-queue       && node tests/harness.mjs
 cd packages/dsh-retry-settings && node tests/harness.mjs
 cd packages/dsh-file-vault   && node tests/harness.mjs
+cd packages/dsh-artifacts     && node tests/harness.mjs
 ```
 
 生成用量仪表盘：

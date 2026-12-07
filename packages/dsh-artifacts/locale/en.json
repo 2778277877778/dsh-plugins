@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Artifacts bar",
+    "description": "A compact artifacts strip in the conversation header: recent files produced in the workspace, with an overflow menu under More.",
+    "detail": "docs/DETAIL.md"
+  }
+}

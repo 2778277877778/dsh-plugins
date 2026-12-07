@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "产物栏",
+    "description": "在会话头部单开一栏展示工作区里做好的成品，超出部分收进「更多」。",
+    "detail": "docs/DETAIL.md"
+  }
+}
