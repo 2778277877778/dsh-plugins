@@ -98,7 +98,7 @@ window.__ModuleLoader__.load({
       if (state.status === 'loading') return h('div', { className: 'dsh-con-page' }, style, h('div', { className: 'dsh-con-sub' }, '正在读取连接器…'))
       if (state.status === 'error') {
         return h('div', { className: 'dsh-con-page' }, style,
-          h('div', { className: 'dsh-con-error' }, `连接器读取失败：${state.message}`),
+          h('div', { className: 'dsh-con-error', 'aria-live': 'polite' }, `连接器读取失败：${state.message}`),
           h('button', { className: 'dsh-con-btn', onClick: reload }, '重试'))
       }
 
@@ -194,14 +194,14 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-con-card' },
           h('div', { className: 'dsh-con-card-head' }, data.canManage ? '添加连接器' : '添加连接器（当前装配不支持）'),
           h('div', { className: 'dsh-con-form' },
-            h('div', { className: 'dsh-con-field' },
-              h('div', { className: 'dsh-con-label' }, '名称（工具命名空间）'),
+            h('label', { className: 'dsh-con-field' },
+              h('span', { className: 'dsh-con-label' }, '名称（工具命名空间）'),
               h('input', {
                 className: 'dsh-con-input', value: form.name, placeholder: '如 github',
                 onChange: event => update({ name: event.target.value }),
               })),
-            h('div', { className: 'dsh-con-field' },
-              h('div', { className: 'dsh-con-label' }, '传输方式'),
+            h('label', { className: 'dsh-con-field' },
+              h('span', { className: 'dsh-con-label' }, '传输方式'),
               h('select', {
                 className: 'dsh-con-select', value: form.transport,
                 onChange: event => update({ transport: event.target.value }),
@@ -209,36 +209,36 @@ window.__ModuleLoader__.load({
                 h('option', { value: 'streamable-http' }, 'streamable-http（远端）'),
                 h('option', { value: 'stdio' }, 'stdio（本地进程）'),
               )),
-            h('div', { className: 'dsh-con-field' },
-              h('div', { className: 'dsh-con-label' }, '超时（毫秒，可选）'),
+            h('label', { className: 'dsh-con-field' },
+              h('span', { className: 'dsh-con-label' }, '超时（毫秒，可选）'),
               h('input', {
                 className: 'dsh-con-input', value: form.timeout, placeholder: '60000',
                 onChange: event => update({ timeout: event.target.value }),
               })),
             form.transport === 'streamable-http'
-              ? h('div', { className: 'dsh-con-field', 'data-wide': 'true' },
-                  h('div', { className: 'dsh-con-label' }, '服务地址 URL'),
+              ? h('label', { className: 'dsh-con-field', 'data-wide': 'true' },
+                  h('span', { className: 'dsh-con-label' }, '服务地址 URL'),
                   h('input', {
                     className: 'dsh-con-input', value: form.url, placeholder: 'https://example.com/mcp',
                     onChange: event => update({ url: event.target.value }),
                   }))
               : [
-                  h('div', { key: 'cmd', className: 'dsh-con-field' },
-                    h('div', { className: 'dsh-con-label' }, '命令'),
+                  h('label', { key: 'cmd', className: 'dsh-con-field' },
+                    h('span', { className: 'dsh-con-label' }, '命令'),
                     h('input', {
                       className: 'dsh-con-input', value: form.command, placeholder: 'npx',
                       onChange: event => update({ command: event.target.value }),
                     })),
-                  h('div', { key: 'args', className: 'dsh-con-field' },
-                    h('div', { className: 'dsh-con-label' }, '参数（空格分隔）'),
+                  h('label', { key: 'args', className: 'dsh-con-field' },
+                    h('span', { className: 'dsh-con-label' }, '参数（空格分隔）'),
                     h('input', {
                       className: 'dsh-con-input', value: form.args, placeholder: '-y @modelcontextprotocol/server-github',
                       onChange: event => update({ args: event.target.value }),
                     })),
                 ],
             form.transport === 'streamable-http'
-              ? h('div', { className: 'dsh-con-field', 'data-wide': 'true' },
-                  h('div', { className: 'dsh-con-label' }, '请求头（每行 “名称: 值”，值只保存在本机）'),
+              ? h('label', { className: 'dsh-con-field', 'data-wide': 'true' },
+                  h('span', { className: 'dsh-con-label' }, '请求头（每行 “名称: 值”，值只保存在本机）'),
                   h('textarea', {
                     className: 'dsh-con-textarea', value: form.headers, placeholder: 'Authorization: Bearer xxx',
                     onChange: event => update({ headers: event.target.value }),
@@ -252,7 +252,7 @@ window.__ModuleLoader__.load({
               }, '添加并连接')),
           ),
         ),
-        note === '' ? null : h('div', { className: 'dsh-con-note' }, note),
+        note === '' ? null : h('div', { className: 'dsh-con-note', 'aria-live': 'polite' }, note),
         h('div', { className: 'dsh-con-footer' },
           h('span', null, data.file ?? ''),
           h('button', { className: 'dsh-con-btn', disabled: busy, onClick: reload }, '刷新'),

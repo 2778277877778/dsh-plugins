@@ -41,6 +41,7 @@ window.__ModuleLoader__.load({
 .dsh-kb-note { font-size: 12px; color: var(--dsw-alias-state-success-primary); }
 .dsh-kb-error { font-size: 12px; color: var(--dsw-alias-state-error-primary); }
 .dsh-kb-footer { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary)); }
+.dsh-kb-btn:focus-visible, .dsh-kb-input:focus-visible, .dsh-kb-textarea:focus-visible, .dsh-kb-search:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
 .dsh-kb-search { height: 28px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 12px; min-width: 180px; }
 `
 
@@ -132,7 +133,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsh-kb-card-head' },
             '条目',
             h('input', {
-              className: 'dsh-kb-search', value: query, placeholder: '筛选…',
+              className: 'dsh-kb-search', value: query, placeholder: '筛选…', 'aria-label': '筛选条目',
               onChange: event => setQuery(event.target.value),
             }),
             h('div', { className: 'dsh-kb-actions' },
@@ -175,20 +176,20 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-kb-card' },
           h('div', { className: 'dsh-kb-card-head' }, '手动写入'),
           h('div', { className: 'dsh-kb-form' },
-            h('div', { className: 'dsh-kb-field' },
-              h('div', { className: 'dsh-kb-label' }, '标题'),
+            h('label', { className: 'dsh-kb-field' },
+              h('span', { className: 'dsh-kb-label' }, '标题'),
               h('input', { className: 'dsh-kb-input', value: form.title, onChange: event => setForm({ ...form, title: event.target.value }) })),
-            h('div', { className: 'dsh-kb-field' },
-              h('div', { className: 'dsh-kb-label' }, '标签（逗号分隔）'),
+            h('label', { className: 'dsh-kb-field' },
+              h('span', { className: 'dsh-kb-label' }, '标签（逗号分隔）'),
               h('input', { className: 'dsh-kb-input', value: form.tags, onChange: event => setForm({ ...form, tags: event.target.value }) })),
-            h('div', { className: 'dsh-kb-field', 'data-wide': 'true' },
-              h('div', { className: 'dsh-kb-label' }, '正文'),
+            h('label', { className: 'dsh-kb-field', 'data-wide': 'true' },
+              h('span', { className: 'dsh-kb-label' }, '正文'),
               h('textarea', { className: 'dsh-kb-textarea', value: form.body, onChange: event => setForm({ ...form, body: event.target.value }) })),
             h('div', { className: 'dsh-kb-field', 'data-wide': 'true' },
               h('button', { className: 'dsh-kb-btn', disabled: busy, onClick: submit }, '保存条目')),
           ),
         ),
-        note === '' ? null : h('div', { className: 'dsh-kb-note' }, note),
+        note === '' ? null : h('div', { className: 'dsh-kb-note', 'aria-live': 'polite' }, note),
         h('div', { className: 'dsh-kb-footer' },
           h('span', null, state.data.file ?? ''),
           h('button', { className: 'dsh-kb-btn', disabled: busy, onClick: reload }, '刷新'),

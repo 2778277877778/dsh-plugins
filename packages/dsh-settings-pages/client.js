@@ -114,7 +114,7 @@ window.__ModuleLoader__.load({
         }
         if (state.status === 'error') {
           return h('div', { className: 'dsh-sys-page' }, style,
-            h('div', { className: 'dsh-sys-error' },
+            h('div', { className: 'dsh-sys-error', 'aria-live': 'polite' },
               `读取失败：${state.message}`,
               h('button', { className: 'dsh-sys-button', onClick: reload }, '重试')))
         }
@@ -162,7 +162,7 @@ window.__ModuleLoader__.load({
               disabled: busy,
               onClick: () => run(entry),
             }, entry.label ?? entry.id))),
-          note === '' ? null : h('div', { className: 'dsh-sys-note' }, note),
+          note === '' ? null : h('div', { className: 'dsh-sys-note', 'aria-live': 'polite' }, note),
           h('div', { className: 'dsh-sys-footer' },
             h('span', null, stamp === '' ? '' : `更新于 ${stamp}`),
             h('button', { className: 'dsh-sys-button', disabled: busy, onClick: reload }, '刷新'),

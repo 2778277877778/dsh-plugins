@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
 .dsh-retry-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dsh-retry-field { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--dsw-alias-label-secondary); }
 .dsh-retry-input { width: 92px; height: 28px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 12px; font-variant-numeric: tabular-nums; }
-.dsh-retry-input:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
+.dsh-retry-input:focus-visible, .dsh-retry-btn:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
 .dsh-retry-btn { height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-size: 12px; cursor: pointer; }
 .dsh-retry-btn:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
 .dsh-retry-btn:disabled { opacity: 0.5; cursor: default; }
@@ -132,7 +132,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'dsh-retry-sub' },
           `退避从 ${delay} ms 起按指数增长，上限 ${data.maxDelayMs} ms，抖动 ${Math.round((data.jitterRatio ?? 0) * 100)}%。`),
-        note === '' ? null : h('div', { className: note.startsWith('保存失败') ? 'dsh-retry-error' : 'dsh-retry-note' }, note),
+        note === '' ? null : h('div', { className: note.startsWith('保存失败') ? 'dsh-retry-error' : 'dsh-retry-note', 'aria-live': 'polite' }, note),
       )
     }
 

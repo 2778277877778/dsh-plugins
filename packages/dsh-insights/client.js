@@ -32,6 +32,7 @@ window.__ModuleLoader__.load({
 .dsh-trend-fill { height: 100%; border-radius: 3px; }
 .dsh-trend-error { color: var(--dsw-alias-state-error-primary); font-size: 12.5px; }
 .dsh-trend-footer { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary)); }
+.dsh-trend-btn:focus-visible, .dsh-trend-seg button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
 .dsh-trend-btn { height: 28px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-size: 12px; cursor: pointer; }
 .dsh-trend-btn:hover { background: var(--dsw-alias-interactive-bg-hover); }
 `

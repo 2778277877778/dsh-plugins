@@ -36,7 +36,7 @@ window.__ModuleLoader__.load({
 .dsh-vault-field[data-wide="true"] { grid-column: 1 / -1; }
 .dsh-vault-label { font-size: 11px; color: var(--dsw-alias-label-secondary); }
 .dsh-vault-input { height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 12.5px; font-family: ui-monospace, Consolas, monospace; }
-.dsh-vault-input:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
+.dsh-vault-input:focus-visible, .dsh-vault-btn:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
 .dsh-vault-empty { padding: 18px 16px; color: var(--dsw-alias-label-secondary); font-size: 12px; }
 .dsh-vault-note { font-size: 12px; color: var(--dsw-alias-state-success-primary); }
 .dsh-vault-error { font-size: 12px; color: var(--dsw-alias-state-error-primary); }
@@ -158,14 +158,14 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-vault-card' },
           h('div', { className: 'dsh-vault-card-head' }, '存入文件'),
           h('div', { className: 'dsh-vault-form' },
-            h('div', { className: 'dsh-vault-field', 'data-wide': 'true' },
-              h('div', { className: 'dsh-vault-label' }, '源文件绝对路径'),
+            h('label', { className: 'dsh-vault-field', 'data-wide': 'true' },
+              h('span', { className: 'dsh-vault-label' }, '源文件绝对路径'),
               h('input', {
                 className: 'dsh-vault-input', value: form.path, placeholder: 'C:\\path\\to\\artifact.bin',
                 onChange: event => setForm({ ...form, path: event.target.value }),
               })),
-            h('div', { className: 'dsh-vault-field' },
-              h('div', { className: 'dsh-vault-label' }, '显示名称（可选）'),
+            h('label', { className: 'dsh-vault-field' },
+              h('span', { className: 'dsh-vault-label' }, '显示名称（可选）'),
               h('input', {
                 className: 'dsh-vault-input', value: form.name, placeholder: '默认用文件名',
                 onChange: event => setForm({ ...form, name: event.target.value }),
@@ -183,7 +183,7 @@ window.__ModuleLoader__.load({
               }, '存入保管库')),
           ),
         ),
-        note === '' ? null : h('div', { className: note.startsWith('操作失败') ? 'dsh-vault-error' : 'dsh-vault-note' }, note),
+        note === '' ? null : h('div', { className: note.startsWith('操作失败') ? 'dsh-vault-error' : 'dsh-vault-note', 'aria-live': 'polite' }, note),
         h('div', { className: 'dsh-vault-footer' },
           h('span', null, `目录：${data.root ?? ''}`),
           h('button', { className: 'dsh-vault-btn', disabled: busy, onClick: reload }, '刷新'),

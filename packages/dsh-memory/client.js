@@ -31,6 +31,8 @@ window.__ModuleLoader__.load({
 .dsh-mem-hint { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.67; }
 .dsh-mem-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .dsh-mem-input { flex: 1 1 240px; min-width: 160px; height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 13px; }
+.dsh-mem-field { display: contents; }
+.dsh-mem-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .dsh-mem-input:focus-visible, .dsh-mem-select:focus-visible, .dsh-mem-button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
 .dsh-mem-select { height: 32px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 13px; }
 .dsh-mem-button { height: 32px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-size: 13px; cursor: pointer; transition: background 125ms ease; }
@@ -156,22 +158,28 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsh-mem-card-head' }, '新增记忆'),
           h('div', { className: 'dsh-mem-card-body' },
             h('div', { className: 'dsh-mem-form' },
-              h('input', {
-                className: 'dsh-mem-input',
-                placeholder: '要记住的一条事实，例如：我用 PowerShell，不要用 cmd',
-                value: draft,
-                disabled: busy,
-                onChange: event => setDraft(event.target.value),
-                onKeyDown: event => { if (event.key === 'Enter') submit() },
-              }),
-              h('select', {
-                className: 'dsh-mem-select',
-                value: scope,
-                disabled: busy,
-                onChange: event => setScope(event.target.value),
-              },
-                h('option', { value: 'project' }, '本项目'),
-                h('option', { value: 'global' }, '全局'),
+              h('label', { className: 'dsh-mem-field' },
+                h('span', { className: 'dsh-mem-sr' }, '记忆内容'),
+                h('input', {
+                  className: 'dsh-mem-input',
+                  placeholder: '要记住的一条事实，例如：我用 PowerShell，不要用 cmd',
+                  value: draft,
+                  disabled: busy,
+                  onChange: event => setDraft(event.target.value),
+                  onKeyDown: event => { if (event.key === 'Enter') submit() },
+                }),
+              ),
+              h('label', { className: 'dsh-mem-field' },
+                h('span', { className: 'dsh-mem-sr' }, '记忆作用域'),
+                h('select', {
+                  className: 'dsh-mem-select',
+                  value: scope,
+                  disabled: busy,
+                  onChange: event => setScope(event.target.value),
+                },
+                  h('option', { value: 'project' }, '本项目'),
+                  h('option', { value: 'global' }, '全局'),
+                ),
               ),
               h('button', { className: 'dsh-mem-button', onClick: submit, disabled: busy }, '保存'),
             ),
@@ -201,7 +209,7 @@ window.__ModuleLoader__.load({
                 )),
               ),
         ),
-        note === '' ? null : h('div', { className: 'dsh-mem-note' }, note),
+        note === '' ? null : h('div', { className: 'dsh-mem-note', 'aria-live': 'polite' }, note),
         h('div', { className: 'dsh-mem-footer' },
           h('span', null, `${entries.length} 条`),
           h('button', { className: 'dsh-mem-button', disabled: busy, onClick: reload }, '刷新'),
