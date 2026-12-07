@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "文件保管",
+    "description": "把文件放进沙箱之外的持久保管库：保存、列出、恢复到任意位置、删除。",
+    "detail": "docs/DETAIL.md"
+  }
+}

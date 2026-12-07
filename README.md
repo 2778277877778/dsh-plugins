@@ -17,6 +17,7 @@
 | `dsh-mcp-hub` | MCP 连接器管理（列表/添加/探测/重启/移除/开关），并可让模型自行连接 | `mcp_list` `mcp_connect` `mcp_disconnect` `mcp_probe` | MCP 连接 |
 | `dsh-queue` | 查看并重排待发送消息队列 | `queue_list` `queue_reorder` | — |
 | `dsh-retry-settings` | 调整当前提供方的模型请求重试次数与退避间隔 | — | 通用设置行 + 断网重试页 |
+| `dsh-file-vault` | 把文件存到沙箱之外的持久保管库，可恢复到任意位置 | `vault_save` `vault_list` `vault_restore` `vault_remove` | 文件保管 |
 
 ## 安装
 
@@ -81,6 +82,13 @@
 - 客户端挂载时会 `POST /dsh-retry/ping`，Host 把 `general`/`section` 的渲染时间记进 `GET /dsh-retry/get` 的 `client` 字段——用来确认设置行究竟渲染在哪个入口。
 - 限制：`mode: always`（无限重试）不在页面编辑范围；只对 agent 步骤内的模型请求生效，直接 `ctx.llm.stream()` 仍是一次尝试。
 
+### dsh-file-vault
+
+- 保管库在 `~/.dsh/keep`（`DSH_VAULT_DIR` 可改）：工作区重置、沙箱回收、临时目录清理都带不走它。
+- `vault_save` 复制文件并记录大小、SHA-256、来源、时间；`vault_restore` 写到任意绝对路径、自动建父目录、默认不覆盖、恢复后校验摘要；`vault_remove` 只删保管副本。
+- guard：id 只接受插件生成的 `^[a-z0-9][a-z0-9-]{0,63}$`，不接受模型拼路径；只保管单个文件；恢复目标必须是绝对路径。
+- 限制：明文存储、无配额与自动清理、不支持目录/去重/压缩。
+
 ## 实现约定（踩过的坑）
 
 - **资源路由只答 GET/HEAD**：`webServer.register({ resource })` 是资源语义，POST 会在匹配前被载体 405 拒绝。写操作必须用 `handler` 路由自己读写 node 的 req/res。
@@ -101,6 +109,7 @@ cd packages/dsh-settings-pages && node tests/pages.mjs
 cd packages/dsh-mcp-hub     && node tests/harness.mjs
 cd packages/dsh-queue       && node tests/harness.mjs
 cd packages/dsh-retry-settings && node tests/harness.mjs
+cd packages/dsh-file-vault   && node tests/harness.mjs
 ```
 
 生成用量仪表盘：

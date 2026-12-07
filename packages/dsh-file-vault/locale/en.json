@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "File vault",
+    "description": "Keep files outside the sandbox: copy them into a persistent vault under the DSH home, list them, restore them anywhere, and delete them.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,4 @@
+- insert:
+    - id: file-vault
+      name: '@local/dsh-file-vault'
+      config: {}
